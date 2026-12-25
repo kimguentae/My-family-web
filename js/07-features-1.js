@@ -1549,8 +1549,9 @@ function editTransaction(id) {
             ? settings.memoExpenseEnabled
             : settings.memoIncomeEnabled;
 
-    const memoField = memoInput ? memoInput.closest(".edit-field") : null;
-    if (memoField) memoField.style.display = memoEnabled ? "flex" : "none";
+    if (memoInput) {
+        memoInput.style.display = memoEnabled ? "block" : "none";
+    }
 
     if (memoInput) memoInput.value = transaction.memo || "";
 

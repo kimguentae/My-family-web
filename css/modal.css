@@ -174,34 +174,26 @@
 
 .edit-modal-box {
     max-width: 340px;
+    max-height: 85vh;
+    overflow-y: auto;
 }
 
 .edit-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
     margin-top: 16px;
 }
 
 .edit-field {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 6px;
-}
-
-.edit-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #888;
-    text-align: center;
     width: 100%;
 }
 
 .edit-input {
     width: 100%;
     min-width: 0;
-    max-width: 100%;
     border: 1.5px solid #e3e3e3;
     border-radius: 10px;
     background: #fafafa;
@@ -233,17 +225,26 @@
     text-align: center;
 }
 
-/* 수정 모달 버튼 그리드 */
+/* 가로 스크롤 칩 */
 
-.edit-button-grid {
+.edit-chip-row {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
-    justify-content: center;
-    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 0 6px;
+    scrollbar-width: none;
+    justify-content: flex-start;
+}
+
+.edit-chip-row::-webkit-scrollbar {
+    display: none;
 }
 
 .edit-choice-btn {
+    flex: 0 0 auto;
     border: 1.5px solid #e3e3e3;
     border-radius: 999px;
     background: #fafafa;
@@ -253,17 +254,11 @@
     color: #555;
     cursor: pointer;
     font-family: inherit;
+    white-space: nowrap;
 }
 
 .edit-choice-btn.active {
     background: #222;
     border-color: #222;
     color: #fff;
-}
-
-/* 수정 모달이 길어질 때 스크롤 */
-
-.edit-modal-box {
-    max-height: 85vh;
-    overflow-y: auto;
 }
