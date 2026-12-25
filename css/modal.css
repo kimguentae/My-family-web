@@ -172,16 +172,36 @@
    거래 수정 모달
 ========================= */
 
-.edit-modal-box { max-width: 340px; }
+.edit-modal-box {
+    max-width: 340px;
+}
 
-.edit-form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
 
-.edit-field { display: flex; flex-direction: column; gap: 6px; }
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
 
-.edit-label { font-size: 12px; font-weight: 600; color: #888; text-align: left; }
+.edit-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    text-align: center;
+    width: 100%;
+}
 
 .edit-input {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     border: 1.5px solid #e3e3e3;
     border-radius: 10px;
     background: #fafafa;
@@ -191,9 +211,24 @@
     color: #222;
     outline: none;
     box-sizing: border-box;
-    text-align: left;
+    text-align: center;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: inherit;
 }
 
-.edit-input:focus { border-color: #222; background: #fff; }
+.edit-input:focus {
+    border-color: #222;
+    background: #fff;
+}
 
-.edit-amount-input { text-align: right; font-size: 18px; font-weight: 700; }
+.edit-amount-input {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.edit-date-button {
+    cursor: pointer;
+    text-align: center;
+}

@@ -1514,11 +1514,28 @@ function editTransaction(id) {
     const currency = transaction.currency || "KRW";
     const isForeign = currency !== "KRW";
 
-    const dateInput = document.getElementById("editDateInput");
+        const dateInput = document.getElementById("editDateInput");
+    const dateButton = document.getElementById("editDateButton");
     const memoInput = document.getElementById("editMemoInput");
     const amountInput = document.getElementById("editAmountInput");
 
-    if (dateInput) dateInput.value = transaction.date || getTodayString();
+    const initialDate = transaction.date || getTodayString();
+
+    if (dateInput) dateInput.value = initialDate;
+
+    if (dateButton) {
+        dateButton.innerText = initialDate;
+        dateButton.onclick = function() {
+            openDatepickerSingle(
+                dateInput ? dateInput.value : getTodayString(),
+                function(picked) {
+                    if (dateInput) dateInput.value = picked;
+                    dateButton.innerText = picked;
+                },
+                { anchorId: "editDateButton" }
+            );
+        };
+    }
 
     const memoEnabled =
         transaction.type === "expense"
