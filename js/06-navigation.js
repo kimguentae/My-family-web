@@ -333,11 +333,40 @@ document.addEventListener(
     "touchstart",
     function(event) {
 
+        /* 공용 모달 열려 있으면 차단 */
+
         const modal = document.getElementById("appModalOverlay");
 
         if (
             modal &&
             modal.classList.contains("active")
+        ) {
+            tabSwipeTracking = false;
+            return;
+        }
+
+
+        /* 거래 수정 모달 열려 있으면 차단 */
+
+        const editModal = document.getElementById("editTransactionOverlay");
+
+        if (
+            editModal &&
+            editModal.classList.contains("active")
+        ) {
+            tabSwipeTracking = false;
+            return;
+        }
+
+
+        /* 수정 모달 내부 칩/박스 영역 차단 */
+
+        if (
+            event.target.closest &&
+            (
+                event.target.closest(".edit-chip-row") ||
+                event.target.closest(".edit-modal-box")
+            )
         ) {
             tabSwipeTracking = false;
             return;
