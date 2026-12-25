@@ -1467,6 +1467,39 @@
 
     </div>
 
+<!-- 거래 수정 모달 -->
+
+<div id="editTransactionOverlay" class="modal-overlay">
+    <div class="modal-box edit-modal-box" role="dialog" aria-modal="true">
+
+        <div class="modal-title has-content">내역 수정</div>
+
+        <div class="edit-form">
+
+            <div class="edit-field">
+                <label class="edit-label">날짜</label>
+                <input type="date" id="editDateInput" class="edit-input">
+            </div>
+
+            <div class="edit-field">
+                <label class="edit-label">내용</label>
+                <input type="text" id="editMemoInput" class="edit-input" placeholder="메모" autocomplete="off">
+            </div>
+
+            <div class="edit-field">
+                <label class="edit-label">금액</label>
+                <input type="text" id="editAmountInput" class="edit-input edit-amount-input" placeholder="0" inputmode="decimal" autocomplete="off">
+            </div>
+
+        </div>
+
+        <div class="modal-buttons">
+            <button type="button" class="modal-btn modal-btn-cancel" onclick="closeEditTransactionModal()">취소</button>
+            <button type="button" class="modal-btn modal-btn-confirm" onclick="confirmEditTransaction()">저장</button>
+        </div>
+
+    </div>
+</div>
 
     <!-- 통화 선택 모달 -->
 

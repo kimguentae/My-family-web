@@ -1499,76 +1499,129 @@ function initializeSwipe(card) {
 
 
 /* =========================
-   거래 수정 / 삭제
+   거래 수정 (날짜/내용/금액)
 ========================= */
+
+var editingTransactionId = null;
 
 function editTransaction(id) {
 
     const transaction = transactions.find(t => String(t.id) === String(id));
     if (!transaction) return;
 
+    editingTransactionId = transaction.id;
 
     const currency = transaction.currency || "KRW";
-    const currentAmount = formatCurrencyAmount(transaction.amount, currency);
+    const isForeign = currency !== "KRW";
 
+    const dateInput = document.getElementById("editDateInput");
+    const memoInput = document.getElementById("editMemoInput");
+    const amountInput = document.getElementById("editAmountInput");
 
-    appPrompt(
-        currency === "KRW" ? "금액을 수정하세요." : `금액을 수정하세요 (${currency}).`,
-        currentAmount,
-        {
-            title: "금액 수정",
-            formatAmount: currency === "KRW",
-            placeholder: "0"
-        }
-    ).then(function(newAmount) {
+    if (dateInput) dateInput.value = transaction.date || getTodayString();
 
-        if (newAmount === null) return;
+    const memoEnabled =
+        transaction.type === "expense"
+            ? settings.memoExpenseEnabled
+            : settings.memoIncomeEnabled;
 
-        const raw = newAmount.replace(/[^0-9.]/g, "");
-        const amount = Number(raw);
+    const memoField = memoInput ? memoInput.closest(".edit-field") : null;
+    if (memoField) memoField.style.display = memoEnabled ? "flex" : "none";
 
-        if (!amount || amount <= 0) {
-            appAlert("올바른 금액을 입력해주세요.");
-            return;
-        }
+    if (memoInput) memoInput.value = transaction.memo || "";
 
+    if (amountInput) {
+        const amount = Number(transaction.amount) || 0;
+        amountInput.value = isForeign
+            ? formatCurrencyAmount(amount, currency)
+            : amount.toLocaleString("ko-KR");
+        amountInput.dataset.isForeign = isForeign ? "1" : "0";
+    }
 
-        transaction.amount = amount;
+    const overlay = document.getElementById("editTransactionOverlay");
+    if (overlay) overlay.classList.add("active");
 
-
-        /* 외화면 환율 유지, 원화 환산 재계산 */
-
-        if (currency !== "KRW") {
-
-            const rate = Number(transaction.exchange_rate) || 1;
-
-            transaction.amount_krw = convertToKRW(amount, currency, rate);
-
-        }
-        else {
-            transaction.amount_krw = amount;
-        }
-
-
-        saveTransactions();
-
-        syncUpdateTransaction(id, {
-            amount: transaction.amount,
-            amount_krw: transaction.amount_krw
+    if (amountInput && !amountInput.dataset.bound) {
+        amountInput.dataset.bound = "1";
+        amountInput.addEventListener("input", function() {
+            const foreign = amountInput.dataset.isForeign === "1";
+            let raw = amountInput.value.replace(/[^0-9.]/g, "");
+            const parts = raw.split(".");
+            if (parts.length > 2) raw = parts[0] + "." + parts.slice(1).join("");
+            if (!foreign) raw = raw.split(".")[0];
+            if (!raw || raw === ".") { amountInput.value = ""; return; }
+            if (foreign && raw.includes(".")) {
+                const [intPart, decPart] = raw.split(".");
+                amountInput.value =
+                    Number(intPart || 0).toLocaleString("ko-KR") + "." + (decPart || "");
+            } else {
+                amountInput.value = Number(raw).toLocaleString("ko-KR");
+            }
         });
+    }
+
+}
 
 
-        renderCalendar();
-        renderSelectedDate();
+function closeEditTransactionModal() {
+    const overlay = document.getElementById("editTransactionOverlay");
+    if (overlay) overlay.classList.remove("active");
+    editingTransactionId = null;
+}
 
 
-        const analysisScreen = document.getElementById("analysisScreen");
+function confirmEditTransaction() {
 
-        if (analysisScreen && analysisScreen.classList.contains("active")) {
-            renderAnalysis();
-        }
+    if (editingTransactionId === null) return;
 
+    const transaction =
+        transactions.find(t => String(t.id) === String(editingTransactionId));
+
+    if (!transaction) { closeEditTransactionModal(); return; }
+
+    const dateInput = document.getElementById("editDateInput");
+    const memoInput = document.getElementById("editMemoInput");
+    const amountInput = document.getElementById("editAmountInput");
+
+    const newDate = dateInput ? dateInput.value : transaction.date;
+    const newMemo = memoInput ? memoInput.value.trim() : (transaction.memo || "");
+    const rawAmount = amountInput ? amountInput.value.replace(/[^0-9.]/g, "") : "";
+    const newAmount = Number(rawAmount);
+
+    if (!newDate) { appAlert("날짜를 선택해주세요."); return; }
+    if (!newAmount || newAmount <= 0) { appAlert("올바른 금액을 입력해주세요."); return; }
+
+    const currency = transaction.currency || "KRW";
+
+    transaction.date = newDate;
+    transaction.amount = newAmount;
+    transaction.memo = newMemo;
+
+    if (currency !== "KRW") {
+        const rate = Number(transaction.exchange_rate) || 1;
+        transaction.amount_krw = convertToKRW(newAmount, currency, rate);
+    } else {
+        transaction.amount_krw = newAmount;
+    }
+
+    saveTransactions();
+
+    syncUpdateTransaction(transaction.id, {
+        date: transaction.date,
+        amount: transaction.amount,
+        amount_krw: transaction.amount_krw,
+        memo: transaction.memo
     });
+
+    closeEditTransactionModal();
+
+    renderCalendar();
+    renderSelectedDate();
+
+    const analysisScreen = document.getElementById("analysisScreen");
+    if (analysisScreen && analysisScreen.classList.contains("active")) {
+        renderAnalysis();
+    }
 
 }
 

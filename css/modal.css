@@ -167,3 +167,33 @@
 .modal-btn-confirm.danger {
     background: #e05252;
 }
+
+/* =========================
+   거래 수정 모달
+========================= */
+
+.edit-modal-box { max-width: 340px; }
+
+.edit-form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+
+.edit-field { display: flex; flex-direction: column; gap: 6px; }
+
+.edit-label { font-size: 12px; font-weight: 600; color: #888; text-align: left; }
+
+.edit-input {
+    width: 100%;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 10px;
+    background: #fafafa;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+    outline: none;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.edit-input:focus { border-color: #222; background: #fff; }
+
+.edit-amount-input { text-align: right; font-size: 18px; font-weight: 700; }
