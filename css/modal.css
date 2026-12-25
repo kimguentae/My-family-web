@@ -196,7 +196,7 @@
     min-width: 0;
     border: 1.5px solid #e3e3e3;
     border-radius: 10px;
-    background: #fafafa;
+    background: #fff;
     padding: 12px 14px;
     font-size: 16px;
     font-weight: 600;
@@ -247,7 +247,7 @@
     flex: 0 0 auto;
     border: 1.5px solid #e3e3e3;
     border-radius: 999px;
-    background: #fafafa;
+    background: #fff;
     padding: 8px 14px;
     font-size: 14px;
     font-weight: 600;
