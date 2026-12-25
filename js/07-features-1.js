@@ -1840,9 +1840,7 @@ function deleteTransaction(id) {
 
     });
 
-}git add .
-git commit -m "수정 모달: 날짜/메모/금액/카테고리/결제수단/주체 수정 지원"
-git push
+}
 
 
 
