@@ -1499,10 +1499,14 @@ function initializeSwipe(card) {
 
 
 /* =========================
-   거래 수정 (날짜/내용/금액)
+   거래 수정 / 삭제
 ========================= */
 
 var editingTransactionId = null;
+var editingCategory = "";
+var editingPayment = "";
+var editingSubject = "";
+
 
 function editTransaction(id) {
 
@@ -1514,7 +1518,7 @@ function editTransaction(id) {
     const currency = transaction.currency || "KRW";
     const isForeign = currency !== "KRW";
 
-        const dateInput = document.getElementById("editDateInput");
+    const dateInput = document.getElementById("editDateInput");
     const dateButton = document.getElementById("editDateButton");
     const memoInput = document.getElementById("editMemoInput");
     const amountInput = document.getElementById("editAmountInput");
@@ -1537,6 +1541,9 @@ function editTransaction(id) {
         };
     }
 
+
+    /* 메모 */
+
     const memoEnabled =
         transaction.type === "expense"
             ? settings.memoExpenseEnabled
@@ -1547,6 +1554,9 @@ function editTransaction(id) {
 
     if (memoInput) memoInput.value = transaction.memo || "";
 
+
+    /* 금액 */
+
     if (amountInput) {
         const amount = Number(transaction.amount) || 0;
         amountInput.value = isForeign
@@ -1555,8 +1565,23 @@ function editTransaction(id) {
         amountInput.dataset.isForeign = isForeign ? "1" : "0";
     }
 
+
+    /* 카테고리 / 결제수단 / 주체 초기값 */
+
+    editingCategory = transaction.category || "";
+    editingPayment = transaction.payment || "";
+    editingSubject = transaction.subject || "";
+
+    renderEditChoiceFields(transaction.type);
+
+
+    /* 모달 열기 */
+
     const overlay = document.getElementById("editTransactionOverlay");
     if (overlay) overlay.classList.add("active");
+
+
+    /* 금액 입력 실시간 포맷 */
 
     if (amountInput && !amountInput.dataset.bound) {
         amountInput.dataset.bound = "1";
@@ -1580,10 +1605,108 @@ function editTransaction(id) {
 }
 
 
+function renderEditChoiceFields(type) {
+
+    const isExpense = type === "expense";
+
+    const categoryEnabled = isExpense
+        ? settings.categoryExpenseEnabled
+        : settings.categoryIncomeEnabled;
+
+    const paymentEnabled = isExpense
+        ? settings.paymentExpenseEnabled
+        : settings.paymentIncomeEnabled;
+
+    const subjectEnabled = isExpense
+        ? settings.subjectExpenseEnabled
+        : settings.subjectIncomeEnabled;
+
+
+    const categoryField = document.getElementById("editCategoryField");
+    const paymentField = document.getElementById("editPaymentField");
+    const subjectField = document.getElementById("editSubjectField");
+
+    if (categoryField) categoryField.style.display = categoryEnabled ? "flex" : "none";
+    if (paymentField) paymentField.style.display = paymentEnabled ? "flex" : "none";
+    if (subjectField) subjectField.style.display = subjectEnabled ? "flex" : "none";
+
+
+    /* 카테고리 */
+
+    const categoryContainer = document.getElementById("editCategoryButtons");
+    if (categoryContainer) {
+        categoryContainer.innerHTML = "";
+        if (categoryEnabled) {
+            const list = categories[type] || [];
+            list.forEach(name => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "edit-choice-btn";
+                if (name === editingCategory) btn.classList.add("active");
+                btn.innerText = name;
+                btn.onclick = function() {
+                    editingCategory = name;
+                    renderEditChoiceFields(type);
+                };
+                categoryContainer.appendChild(btn);
+            });
+        }
+    }
+
+
+    /* 결제수단 */
+
+    const paymentContainer = document.getElementById("editPaymentButtons");
+    if (paymentContainer) {
+        paymentContainer.innerHTML = "";
+        if (paymentEnabled) {
+            paymentMethods.forEach(name => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "edit-choice-btn";
+                if (name === editingPayment) btn.classList.add("active");
+                btn.innerText = name;
+                btn.onclick = function() {
+                    editingPayment = name;
+                    renderEditChoiceFields(type);
+                };
+                paymentContainer.appendChild(btn);
+            });
+        }
+    }
+
+
+    /* 주체 */
+
+    const subjectContainer = document.getElementById("editSubjectButtons");
+    if (subjectContainer) {
+        subjectContainer.innerHTML = "";
+        if (subjectEnabled) {
+            subjects.forEach(name => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "edit-choice-btn";
+                if (name === editingSubject) btn.classList.add("active");
+                btn.innerText = name;
+                btn.onclick = function() {
+                    editingSubject = name;
+                    renderEditChoiceFields(type);
+                };
+                subjectContainer.appendChild(btn);
+            });
+        }
+    }
+
+}
+
+
 function closeEditTransactionModal() {
     const overlay = document.getElementById("editTransactionOverlay");
     if (overlay) overlay.classList.remove("active");
     editingTransactionId = null;
+    editingCategory = "";
+    editingPayment = "";
+    editingSubject = "";
 }
 
 
@@ -1595,6 +1718,7 @@ function confirmEditTransaction() {
         transactions.find(t => String(t.id) === String(editingTransactionId));
 
     if (!transaction) { closeEditTransactionModal(); return; }
+
 
     const dateInput = document.getElementById("editDateInput");
     const memoInput = document.getElementById("editMemoInput");
@@ -1608,11 +1732,46 @@ function confirmEditTransaction() {
     if (!newDate) { appAlert("날짜를 선택해주세요."); return; }
     if (!newAmount || newAmount <= 0) { appAlert("올바른 금액을 입력해주세요."); return; }
 
+
+    const isExpense = transaction.type === "expense";
+
+    const categoryEnabled = isExpense
+        ? settings.categoryExpenseEnabled
+        : settings.categoryIncomeEnabled;
+
+    const paymentEnabled = isExpense
+        ? settings.paymentExpenseEnabled
+        : settings.paymentIncomeEnabled;
+
+    const subjectEnabled = isExpense
+        ? settings.subjectExpenseEnabled
+        : settings.subjectIncomeEnabled;
+
+    if (categoryEnabled && !editingCategory) {
+        appAlert("카테고리를 선택해주세요.");
+        return;
+    }
+
+    if (paymentEnabled && !editingPayment) {
+        appAlert("결제수단을 선택해주세요.");
+        return;
+    }
+
+    if (subjectEnabled && !editingSubject) {
+        appAlert("주체를 선택해주세요.");
+        return;
+    }
+
+
     const currency = transaction.currency || "KRW";
 
     transaction.date = newDate;
     transaction.amount = newAmount;
     transaction.memo = newMemo;
+    transaction.category = categoryEnabled ? editingCategory : "";
+    transaction.payment = paymentEnabled ? editingPayment : "";
+    transaction.subject = subjectEnabled ? editingSubject : "";
+
 
     if (currency !== "KRW") {
         const rate = Number(transaction.exchange_rate) || 1;
@@ -1621,14 +1780,19 @@ function confirmEditTransaction() {
         transaction.amount_krw = newAmount;
     }
 
+
     saveTransactions();
 
     syncUpdateTransaction(transaction.id, {
         date: transaction.date,
         amount: transaction.amount,
         amount_krw: transaction.amount_krw,
-        memo: transaction.memo
+        memo: transaction.memo,
+        category: transaction.category,
+        payment: transaction.payment,
+        subject: transaction.subject
     });
+
 
     closeEditTransactionModal();
 
@@ -1676,7 +1840,9 @@ function deleteTransaction(id) {
 
     });
 
-}
+}git add .
+git commit -m "수정 모달: 날짜/메모/금액/카테고리/결제수단/주체 수정 지원"
+git push
 
 
 
